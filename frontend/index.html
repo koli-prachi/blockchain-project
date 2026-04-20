@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Spam Detection</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: linear-gradient(135deg, #020e43, #150427);
+      color: white;
+      text-align: center;
+      padding: 30px;
+    }
+
+    .container {
+      background: rgba(90, 61, 255, 0.192);
+      padding: 25px;
+      border-radius: 15px;
+      width: 70%;
+      margin: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    .tabs button {
+      padding: 10px 20px;
+      margin: 5px;
+      border: none;
+      border-radius: 8px;
+      background: #ff7a18;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .tabs button:hover {
+      background: #ff512f;
+    }
+
+    .tab-content {
+      display: none;
+      margin-top: 20px;
+    }
+
+    textarea {
+      width: 90%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 15px;
+    }
+
+    .btn {
+      margin-top: 10px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      border: none;
+      background: #00c6ff;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .btn:hover {
+      background: #0072ff;
+    }
+
+    .result-box {
+      margin-top: 15px;
+      padding: 15px;
+      border-radius: 10px;
+      background: rgba(7, 3, 47, 0.619);
+    }
+
+    .spam {
+      color: #ff4d4d;
+      font-weight: bold;
+    }
+
+    .notspam {
+      color: #00ffcc;
+      font-weight: bold;
+    }
+
+    table {
+      width: 100%;
+      margin-top: 15px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    th {
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    tr:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    .badge-spam {
+      background: #ff4d4d;
+    }
+
+    .badge-safe {
+      background: #00c853;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>🔗 Blockchain Spam Detection</h2>
+
+    <div class="tabs">
+      <button onclick="openTab('check')">Check Spam</button>
+      <button onclick="openTab('history')">History</button>
+      <button onclick="openTab('count')">Count</button>
+    </div>
+
+    <!-- CHECK TAB -->
+    <div id="check" class="tab-content">
+      <textarea id="emailText" rows="5" placeholder="Enter email text..."></textarea>
+      <br>
+      <button class="btn" onclick="checkSpam()">Check</button>
+
+      <div class="result-box" id="result"></div>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div id="history" class="tab-content">
+      <button class="btn" onclick="getHistory()">Load History</button>
+
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Email Text</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="historyTable"></tbody>
+      </table>
+    </div>
+
+    <!-- COUNT TAB -->
+    <div id="count" class="tab-content">
+      <button class="btn" onclick="getCount()">Get Count</button>
+
+      <div class="result-box" id="countData"></div>
+    </div>
+  </div>
+
+  <script>
+
+    // Tabs
+    function openTab(tab) {
+      let tabs = document.getElementsByClassName("tab-content");
+      for (let t of tabs) t.style.display = "none";
+      document.getElementById(tab).style.display = "block";
+    }
+    openTab('check');
+
+    // Check Spam
+    function checkSpam() {
+      const text = document.getElementById("emailText").value;
+
+      fetch("http://127.0.0.1:5000/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      })
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("result").innerHTML =
+            `<h3>${data.spam
+              ? '<span class="spam">🚨 SPAM</span>'
+              : '<span class="notspam">✅ NOT SPAM</span>'}</h3>
+             <p>Probability: ${data.probability}</p>
+             <p>Tx Hash: ${data.tx_hash}</p>`;
+        });
+    }
+
+    // History (TABLE)
+    function getHistory() {
+      fetch("http://127.0.0.1:5000/history")
+        .then(res => res.json())
+        .then(data => {
+
+          let html = "";
+
+          data.forEach((item, index) => {
+            html += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${item.text}</td>
+                    <td>
+                        <span class="badge ${item.spam ? 'badge-spam' : 'badge-safe'}">
+                            ${item.spam ? "SPAM" : "SAFE"}
+                        </span>
+                    </td>
+                </tr>
+            `;
+          });
+
+          document.getElementById("historyTable").innerHTML = html;
+        });
+    }
+
+    // Count
+    function getCount() {
+      fetch("http://127.0.0.1:5000/count")
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById("countData").innerHTML =
+            `<h3>Total Records: ${data.count}</h3>`;
+        });
+    }
+
+  </script>
+
+</body>
+
+</html>

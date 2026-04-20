@@ -1,0 +1,25 @@
+contract_source_code = '''
+pragma solidity ^0.8.0;
+
+contract FraudDetection {
+    struct EmailRecord {
+        string emailText;
+        bool isSpam;
+    }
+
+    EmailRecord[] public records;
+
+    function addRecord(string memory _text, bool _isSpam) public {
+        records.push(EmailRecord(_text, _isSpam));
+    }
+
+    function getCount() public view returns (uint) {
+        return records.length;
+    }
+
+    function getRecord(uint index) public view returns (string memory, bool) {
+        EmailRecord memory rec = records[index];
+        return (rec.emailText, rec.isSpam);
+    }
+}
+'''
